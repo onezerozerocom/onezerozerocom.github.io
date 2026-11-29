@@ -436,7 +436,7 @@ function renderUnit(g, u) {
     return [a && `<a href="${appUrl(a)}" target="_blank" rel="noopener">${a.icon} 웹앱</a>`,
             w && w.pdf && `<a href="${w.pdf}" target="_blank" rel="noopener">📄 학습지</a>`].filter(Boolean).join("");
   };
-  return `<a class="back" href="#${g.key}">← 단원 목록</a>
+  return `<a class="back" href="#${g.key}/units">← 단원 목록</a>
   <article class="unit">
     <div class="unit-title"><div class="icon" aria-hidden="true">${u.icon}</div><h2>${esc(u.title)}</h2></div>
     <p class="unit-summary">${esc(u.summary)}</p>
@@ -478,7 +478,7 @@ function renderUnit(g, u) {
   </article>`;
 }
 
-// 그룹 안 화면  (#ds 단원 목록 · #ds/apps 웹앱 목록 · #ds/unit/regression 단원 페이지)
+// 그룹 안 화면  (#ds 웹앱 목록 · #ds/units 단원 목록 · #ds/unit/regression 단원 페이지)
 function route() {
   const [gk, mode, uk] = location.hash.slice(1).split("/");
   const g = GROUPS.find(x => x.key === gk);
@@ -487,8 +487,8 @@ function route() {
   if (!g) { document.title = "onezerozero.com"; return; }
   const hasUnits = UNITS.some(x => x.group === g.key);
   const u = mode === "unit" && UNITS.find(x => x.group === g.key && x.key === uk);
-  // 단원이 있는 그룹은 단원 보기가 첫 화면 (#ds), 웹앱 보기는 #ds/apps
-  const unitMode = hasUnits && mode !== "apps";
+  // 웹앱 보기가 첫 화면 (#ds, 예전 #ds/apps 포함), 단원 보기는 #ds/units
+  const unitMode = hasUnits && (mode === "units" || mode === "unit");
   document.title = `${u ? u.title + " · " : ""}${g.title} · onezerozero.com`;
 
   const secs = SECTIONS.filter(s => s.group === g.key);
@@ -496,8 +496,8 @@ function route() {
     `<div class="group-head"><h2>${g.icon} ${g.title}</h2><span>${g.note} · ${appsOf(g).length}개</span></div>`;
 
   tabsEl.hidden = !hasUnits || !!u;
-  tabsEl.innerHTML = `<a href="#${g.key}"${unitMode ? ' aria-current="page"' : ""}>단원 보기</a>
-    <a href="#${g.key}/apps"${unitMode ? "" : ' aria-current="page"'}>웹앱 보기</a>`;
+  tabsEl.innerHTML = `<a href="#${g.key}"${unitMode ? "" : ' aria-current="page"'}>웹앱 보기</a>
+    <a href="#${g.key}/units"${unitMode ? ' aria-current="page"' : ""}>단원 보기</a>`;
 
   toolbarEl.hidden = sectionsEl.hidden = unitMode;
   unitsEl.hidden = !unitMode;
